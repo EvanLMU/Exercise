@@ -33,13 +33,9 @@ def is_valid_request(request):
     """
 
     # Write code here
-   count = 0
-    for book in request:
-        if len(book) == 3 and book["days"] > 0:
-            count += 1
-    if count == len(request):
-        return True
-
+    if 'user' in request and 'title' in request and 'days' in request:
+        if request['days'] > 0:
+            return True
 
 
 def find_book(books, title):
@@ -53,20 +49,22 @@ def find_book(books, title):
     return None
 
 
-def is_available(book):
+def is_available(book): 
     """
     Returns True if at least one copy is available.
     """
 
     # Write code here
+    if book["copies"] >= 1:
+        return True
 
 
-def checkout_book(book):
+def checkout_book(book):  #
     """
     Decreases available copies by 1.
     """
-
-    # Write code here
+    book["copies"] = book["copies"] - 1
+    return None
 
 from datetime import datetime, timedelta
 
@@ -74,9 +72,13 @@ def calculate_due_date(days):
     """
     Returns a due date (string) based on today's date + given days.
     """
-
+    due_date = datetime.now().date() + timedelta(days=days)
+    due_date = str(due_date)
+    return due_date
     # Write code here
+    
 
+#print(calculate_due_date(5))  # Example usage
 #####################
 # PART 2
 # Now use the helper functions to create the main function:
@@ -88,6 +90,32 @@ def process_checkouts(books, requests):
     """
 
     # Write code here
+    success = []
+    failed = []
+    
+    for request in requests:
+        if not is_valid_request(request):
+            failed.append({
+                **request, "reason":"Invalid request"
+            })
+            continue
+        title = request["title"]
+        days = request["days"]
+        book = find_book(books, title)
+        if book is None:
+            failed.append({**request, "reason":"Book not found"})
+            continue
+        if not is_available(book):
+            failed.append({**request, "reason":"No copies available"})
+            continue
+        checkout_book(book)
+        success.append({"user":request["user"],
+                        "title":request["title"],
+                        "due_date":calculate_due_date(days)})
+        final_output = {"success":success,
+                        "failed":failed,
+                        "inventory":books}                  
+    
     
     return final_output
 
