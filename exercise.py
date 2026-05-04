@@ -33,11 +33,8 @@ def is_valid_request(request):
     """
 
     # Write code here
-   count = 0
-    for book in request:
-        if len(book) == 3 and book["days"] > 0:
-            count += 1
-    if count == len(request):
+    user = request
+    if len(user) == 3 and user["days"] > 0:
         return True
 
 
@@ -53,12 +50,16 @@ def find_book(books, title):
     return None
 
 
-def is_available(book):
+def is_available(books): #should be books not book?
     """
     Returns True if at least one copy is available.
     """
 
     # Write code here
+    if books == None:
+        return False
+    if books["copies"] >= 1:
+        return True
 
 
 def checkout_book(book):
@@ -67,6 +68,11 @@ def checkout_book(book):
     """
 
     # Write code here
+    for i in range(len(books)):
+        if books[i]["title"] == book["title"]:
+            books[i]["copies"] = books[i]["copies"] - 1
+           
+    return books
 
 from datetime import datetime, timedelta
 
@@ -74,9 +80,12 @@ def calculate_due_date(days):
     """
     Returns a due date (string) based on today's date + given days.
     """
-
+    due_date = datetime.now().date() + timedelta(days=days)
+    due_date = str(due_date)
+    return due_date
     # Write code here
 
+#print(calculate_due_date(5))  # Example usage
 #####################
 # PART 2
 # Now use the helper functions to create the main function:
@@ -88,8 +97,30 @@ def process_checkouts(books, requests):
     """
 
     # Write code here
+    final_output = {"sucess":[], "failed":[], "inventory":[]}
     
+    for user in requests:
+        
+        book = find_book(books, user["title"])
+        if is_valid_request(user):
+
+            if is_available(book) == True:
+                checkout_book(book)
+                due = calculate_due_date(user["days"])
+                user["due-date"] = due
+                del user["days"]
+                final_output["sucess"].append(user)
+                
+            else:
+                user["reason"] = "Book not found"
+                final_output["failed"].append(user)
+                
+    final_output["inventory"] = books
+    
+
     return final_output
+
+    
 
 print(process_checkouts(books, requests))
 
